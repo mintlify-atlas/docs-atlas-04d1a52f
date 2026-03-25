@@ -1,0 +1,95 @@
+---
+title: 'Projects'
+description: 'Create and manage data science projects, assign a manager, and control access for your team.'
+keywords: ['projects', 'create project', 'manager', 'collaborator', 'dashboard']
+---
+
+A **project** in Babel is the top-level container for all tasks, traceability records, and team members related to a single data science engagement. Every project has one manager — the user who created it — and any number of collaborators.
+
+## Project dashboard
+
+After signing in, you land on the **Dashboard** view, which lists every project you belong to. Each project card shows:
+
+- **Project name** and **client name**
+- A three-dot menu (<Icon icon="ellipsis-vertical" />) that reveals contextual actions
+
+From the menu:
+
+| Action | Who can use it |
+|---|---|
+| **View project** | Manager and collaborators |
+| **Edit project** | Manager only |
+| **Delete project** | Manager only |
+
+<Note>
+  Edit and Delete options are only visible to the project manager. Collaborators see the **View project** option only.
+</Note>
+
+## Creating a project
+
+<Steps>
+  <Step title="Open the creation form">
+    From the Dashboard, click **New project** in the top-right corner.
+  </Step>
+  <Step title="Fill in the project details">
+    Complete the three required fields described in the [project fields](#project-fields) section below.
+  </Step>
+  <Step title="Submit">
+    Click **Create project**. You are immediately set as the manager of the new project and redirected to the Dashboard.
+  </Step>
+</Steps>
+
+## Project fields
+
+The create and edit forms share the same three fields:
+
+<ParamField body="projectName" type="string" required>
+  The internal name for the project. This appears on the Dashboard card and throughout all project views. Keep it short and descriptive.
+</ParamField>
+
+<ParamField body="clientName" type="string" required>
+  The name of the client or stakeholder this project is being delivered for. This is displayed alongside the project name on the Dashboard.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  A free-text summary of the project's goals, scope, or context. Visible in the project detail view. Markdown is not rendered here — plain text only.
+</ParamField>
+
+## Editing a project
+
+From the Dashboard, open the three-dot menu on the project card and select **Edit project**. The same form used during creation is presented, pre-filled with the current values. Update any field and click **Save changes**.
+
+<Note>
+  Only the project manager can edit the project. Collaborators do not see this option.
+</Note>
+
+## Deleting a project
+
+From the Dashboard, open the three-dot menu and select **Delete project**. A confirmation dialog appears before the action is carried out.
+
+<Warning>
+  Deleting a project permanently removes all its tasks, traceability records (datasets, experiments, decisions), and team associations. This action cannot be undone.
+</Warning>
+
+## Manager vs collaborator
+
+Every project has exactly one **manager** — the account that created it. All other members are **collaborators**.
+
+| Capability | Manager | Collaborator |
+|---|---|---|
+| View project and tasks | Yes | Yes |
+| Update task status (drag or button) | Yes | Yes |
+| Add traceability records (datasets, experiments, decisions) | Yes | Yes |
+| Create tasks | Yes | No |
+| Edit task details (name, description) | Yes | No |
+| Reassign tasks | Yes | No |
+| Delete tasks | Yes | No |
+| Edit project details | Yes | No |
+| Delete project | Yes | No |
+| Add and remove team members | Yes | No |
+
+A **Manager** badge is shown next to your name in the team panel when you are the project owner. All other members show a **Collaborator** badge.
+
+<Tip>
+  If you need a collaborator to take ownership of a project, the current approach is to delete the project and have the intended manager recreate it. Direct manager transfer is not yet supported.
+</Tip>

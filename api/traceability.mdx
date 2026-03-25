@@ -1,0 +1,649 @@
+---
+title: 'Traceability API'
+description: 'Log and retrieve datasets, experiments, and decisions to maintain full CRISP-DM traceability.'
+---
+
+Traceability resources let you document the provenance of your data, the experiments you ran, and the decisions you made during a project. All three resource types follow the same pattern: list, create, and delete.
+
+All endpoints require a valid Bearer token and project membership.
+
+<Tabs>
+  <Tab title="Datasets">
+
+## Datasets
+
+Datasets record where data came from, how many records it contains, and which CRISP-DM phase it belongs to.
+
+---
+
+### List datasets
+
+`GET /projects/:projectId/datasets`
+
+Returns all datasets logged for the project. Optionally filter by phase.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+#### Query parameters
+
+<ParamField query="phase" type="string">
+  Filter by CRISP-DM phase. One of: `business`, `data_understanding`, `data_preparation`, `modeling`, `evaluation`, `deployment`.
+</ParamField>
+
+#### Response
+
+Returns an array of `Dataset` objects.
+
+<ResponseField name="_id" type="string" required>
+  Dataset ID.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Dataset name.
+</ResponseField>
+
+<ResponseField name="source" type="string" required>
+  Origin of the data, e.g. database name, URL, or file path.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Description of the dataset contents.
+</ResponseField>
+
+<ResponseField name="records" type="number" required>
+  Number of records in the dataset.
+</ResponseField>
+
+<ResponseField name="acquisitionDate" type="string" required>
+  ISO 8601 date the data was acquired.
+</ResponseField>
+
+<ResponseField name="phase" type="string" required>
+  CRISP-DM phase this dataset belongs to.
+</ResponseField>
+
+<ResponseField name="project" type="string" required>
+  Parent project ID.
+</ResponseField>
+
+<ResponseField name="createdBy" type="object" required>
+  User who created the dataset entry.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 creation timestamp.
+</ResponseField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url 'https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/datasets?phase=data_understanding' \
+  --header 'Authorization: Bearer <token>'
+```
+
+#### Example response
+
+```json
+[
+  {
+    "_id": "64b2a3c4d5e6f7a8b9c0d1e2",
+    "name": "Customer Transactions Q1-Q8",
+    "source": "data-warehouse.prod/transactions",
+    "description": "Raw transaction records for the past 24 months.",
+    "records": 4200000,
+    "acquisitionDate": "2026-03-01T00:00:00.000Z",
+    "phase": "data_understanding",
+    "project": "64a1f2c3b4e5d6f7a8b9c0d1",
+    "createdBy": {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0d0",
+      "name": "Maria Garcia",
+      "email": "maria@example.com"
+    },
+    "createdAt": "2026-03-25T11:00:00.000Z"
+  }
+]
+```
+
+---
+
+### Create a dataset
+
+`POST /projects/:projectId/datasets`
+
+Logs a new dataset entry for the project.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+#### Request body
+
+<ParamField body="name" type="string" required>
+  Dataset name.
+</ParamField>
+
+<ParamField body="source" type="string" required>
+  Origin of the data.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Description of the dataset contents.
+</ParamField>
+
+<ParamField body="records" type="number" required>
+  Number of records.
+</ParamField>
+
+<ParamField body="acquisitionDate" type="string" required>
+  ISO 8601 date the data was acquired.
+</ParamField>
+
+<ParamField body="phase" type="string" required>
+  CRISP-DM phase. One of: `business`, `data_understanding`, `data_preparation`, `modeling`, `evaluation`, `deployment`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/datasets \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "Customer Transactions Q1-Q8",
+    "source": "data-warehouse.prod/transactions",
+    "description": "Raw transaction records for the past 24 months.",
+    "records": 4200000,
+    "acquisitionDate": "2026-03-01T00:00:00.000Z",
+    "phase": "data_understanding"
+  }'
+```
+
+#### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | Missing or invalid fields. |
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |
+
+---
+
+### Delete a dataset
+
+`DELETE /projects/:projectId/datasets/:id`
+
+Permanently removes a dataset entry. Only the user who created the entry or the project manager can delete it.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The dataset ID to delete.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/datasets/64b2a3c4d5e6f7a8b9c0d1e2 \
+  --header 'Authorization: Bearer <token>'
+```
+
+#### Example response
+
+```json
+{
+  "message": "Dataset deleted successfully."
+}
+```
+
+#### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You did not create this entry and are not the project manager. |
+| `404`  | Project or dataset not found. |
+
+  </Tab>
+  <Tab title="Experiments">
+
+## Experiments
+
+Experiments capture the models and algorithms you tested, the parameters used, the metrics observed, and your conclusions.
+
+---
+
+### List experiments
+
+`GET /projects/:projectId/experiments`
+
+Returns all experiments logged for the project. Optionally filter by phase.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+#### Query parameters
+
+<ParamField query="phase" type="string">
+  Filter by CRISP-DM phase.
+</ParamField>
+
+#### Response
+
+Returns an array of `Experiment` objects.
+
+<ResponseField name="_id" type="string" required>
+  Experiment ID.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Experiment name.
+</ResponseField>
+
+<ResponseField name="algorithmModel" type="string" required>
+  Algorithm or model used, e.g. `Random Forest`, `XGBoost`.
+</ResponseField>
+
+<ResponseField name="parameters" type="string" required>
+  Hyperparameters or configuration used, as a free-form string or JSON.
+</ResponseField>
+
+<ResponseField name="metric" type="string" required>
+  Evaluation metric name, e.g. `AUC-ROC`, `F1`.
+</ResponseField>
+
+<ResponseField name="result" type="string" required>
+  Metric value or result summary.
+</ResponseField>
+
+<ResponseField name="conclusion" type="string" required>
+  Interpretation and conclusion drawn from the experiment.
+</ResponseField>
+
+<ResponseField name="phase" type="string" required>
+  CRISP-DM phase this experiment belongs to.
+</ResponseField>
+
+<ResponseField name="project" type="string" required>
+  Parent project ID.
+</ResponseField>
+
+<ResponseField name="createdBy" type="object" required>
+  User who logged the experiment.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 creation timestamp.
+</ResponseField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url 'https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/experiments?phase=modeling' \
+  --header 'Authorization: Bearer <token>'
+```
+
+#### Example response
+
+```json
+[
+  {
+    "_id": "64c3b4d5e6f7a8b9c0d1e2f3",
+    "name": "Baseline Random Forest",
+    "algorithmModel": "Random Forest",
+    "parameters": "{\"n_estimators\": 100, \"max_depth\": 10}",
+    "metric": "AUC-ROC",
+    "result": "0.82",
+    "conclusion": "Good baseline. Overfitting detected at depth > 10.",
+    "phase": "modeling",
+    "project": "64a1f2c3b4e5d6f7a8b9c0d1",
+    "createdBy": {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0d2",
+      "name": "Ana Torres",
+      "email": "ana@example.com"
+    },
+    "createdAt": "2026-03-25T14:00:00.000Z"
+  }
+]
+```
+
+---
+
+### Create an experiment
+
+`POST /projects/:projectId/experiments`
+
+Logs a new experiment result.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+#### Request body
+
+<ParamField body="name" type="string" required>
+  Experiment name.
+</ParamField>
+
+<ParamField body="algorithmModel" type="string" required>
+  Algorithm or model used.
+</ParamField>
+
+<ParamField body="parameters" type="string" required>
+  Hyperparameters or configuration.
+</ParamField>
+
+<ParamField body="metric" type="string" required>
+  Evaluation metric name.
+</ParamField>
+
+<ParamField body="result" type="string" required>
+  Result value or summary.
+</ParamField>
+
+<ParamField body="conclusion" type="string" required>
+  Conclusion drawn from the experiment.
+</ParamField>
+
+<ParamField body="phase" type="string" required>
+  CRISP-DM phase. One of: `business`, `data_understanding`, `data_preparation`, `modeling`, `evaluation`, `deployment`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/experiments \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "Baseline Random Forest",
+    "algorithmModel": "Random Forest",
+    "parameters": "{\"n_estimators\": 100, \"max_depth\": 10}",
+    "metric": "AUC-ROC",
+    "result": "0.82",
+    "conclusion": "Good baseline. Overfitting detected at depth > 10.",
+    "phase": "modeling"
+  }'
+```
+
+#### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | Missing or invalid fields. |
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |
+
+---
+
+### Delete an experiment
+
+`DELETE /projects/:projectId/experiments/:id`
+
+Permanently removes an experiment entry.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The experiment ID to delete.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/experiments/64c3b4d5e6f7a8b9c0d1e2f3 \
+  --header 'Authorization: Bearer <token>'
+```
+
+#### Example response
+
+```json
+{
+  "message": "Experiment deleted successfully."
+}
+```
+
+#### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You did not create this entry and are not the project manager. |
+| `404`  | Project or experiment not found. |
+
+  </Tab>
+  <Tab title="Decisions">
+
+## Decisions
+
+Decisions capture the key choices made during the project — what was decided, why, and what alternatives were considered.
+
+---
+
+### List decisions
+
+`GET /projects/:projectId/decisions`
+
+Returns all decisions logged for the project. Optionally filter by phase.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+#### Query parameters
+
+<ParamField query="phase" type="string">
+  Filter by CRISP-DM phase.
+</ParamField>
+
+#### Response
+
+Returns an array of `Decision` objects.
+
+<ResponseField name="_id" type="string" required>
+  Decision ID.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  What was decided.
+</ResponseField>
+
+<ResponseField name="justification" type="string" required>
+  Reason for making this decision.
+</ResponseField>
+
+<ResponseField name="alternatives" type="string">
+  Alternatives that were considered, if any.
+</ResponseField>
+
+<ResponseField name="phase" type="string" required>
+  CRISP-DM phase this decision belongs to.
+</ResponseField>
+
+<ResponseField name="project" type="string" required>
+  Parent project ID.
+</ResponseField>
+
+<ResponseField name="createdBy" type="object" required>
+  User who logged the decision.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 creation timestamp.
+</ResponseField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url 'https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/decisions?phase=modeling' \
+  --header 'Authorization: Bearer <token>'
+```
+
+#### Example response
+
+```json
+[
+  {
+    "_id": "64d4c5d6e7f8a9b0c1d2e3f4",
+    "description": "Use AUC-ROC as the primary evaluation metric.",
+    "justification": "Class imbalance makes accuracy unreliable for this dataset.",
+    "alternatives": "Precision-recall curve, F1 score.",
+    "phase": "modeling",
+    "project": "64a1f2c3b4e5d6f7a8b9c0d1",
+    "createdBy": {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0d0",
+      "name": "Maria Garcia",
+      "email": "maria@example.com"
+    },
+    "createdAt": "2026-03-25T15:30:00.000Z"
+  }
+]
+```
+
+---
+
+### Create a decision
+
+`POST /projects/:projectId/decisions`
+
+Logs a new decision for the project.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+#### Request body
+
+<ParamField body="description" type="string" required>
+  What was decided.
+</ParamField>
+
+<ParamField body="justification" type="string" required>
+  Reason for the decision.
+</ParamField>
+
+<ParamField body="alternatives" type="string">
+  Alternatives that were considered.
+</ParamField>
+
+<ParamField body="phase" type="string" required>
+  CRISP-DM phase. One of: `business`, `data_understanding`, `data_preparation`, `modeling`, `evaluation`, `deployment`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/decisions \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "description": "Use AUC-ROC as the primary evaluation metric.",
+    "justification": "Class imbalance makes accuracy unreliable for this dataset.",
+    "alternatives": "Precision-recall curve, F1 score.",
+    "phase": "modeling"
+  }'
+```
+
+#### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | Missing or invalid fields. |
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |
+
+---
+
+### Delete a decision
+
+`DELETE /projects/:projectId/decisions/:id`
+
+Permanently removes a decision entry.
+
+**Auth required:** Yes
+
+#### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The decision ID to delete.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/decisions/64d4c5d6e7f8a9b0c1d2e3f4 \
+  --header 'Authorization: Bearer <token>'
+```
+
+#### Example response
+
+```json
+{
+  "message": "Decision deleted successfully."
+}
+```
+
+#### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You did not create this entry and are not the project manager. |
+| `404`  | Project or decision not found. |
+
+  </Tab>
+</Tabs>

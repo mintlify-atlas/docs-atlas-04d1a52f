@@ -1,0 +1,92 @@
+---
+title: 'Team collaboration'
+description: 'Add collaborators to a project by email, manage roles, and control what each team member can do.'
+keywords: ['team', 'collaborators', 'roles', 'permissions', 'manager', 'add member', 'remove member']
+---
+
+Every project in Babel has a team: one **manager** and any number of **collaborators**. The team panel lets the manager invite colleagues by email, review current members, and remove access when needed.
+
+## Roles and permissions
+
+Babel uses two roles at the project level:
+
+| Permission | Manager | Collaborator |
+|---|---|---|
+| View project details and tasks | Yes | Yes |
+| View traceability records | Yes | Yes |
+| View the project dashboard | Yes | Yes |
+| Update task status (drag or status selector) | Yes | Yes |
+| Add traceability records (datasets, experiments, decisions) | Yes | Yes |
+| Create new tasks | Yes | No |
+| Edit task details (name, description) | Yes | No |
+| Reassign tasks to other members | Yes | No |
+| Delete tasks | Yes | No |
+| Delete traceability records | Yes | No |
+| Edit project details (name, client, description) | Yes | No |
+| Delete the project | Yes | No |
+| Add team members | Yes | No |
+| Remove team members | Yes | No |
+
+<Note>
+  There is exactly one manager per project — the user who created it. The manager role cannot be transferred to another user.
+</Note>
+
+## Adding a collaborator
+
+<Note>
+  Only the project manager can add or remove team members.
+</Note>
+
+<Steps>
+  <Step title="Open the team panel">
+    Navigate into the project and click the **Team** tab in the project navigation.
+  </Step>
+  <Step title="Enter the member's email">
+    In the **Add member** field, type the email address of the person you want to invite. The user must already have a Babel account — you cannot invite someone who has not yet registered.
+  </Step>
+  <Step title="Search for the user">
+    Click **Find user**. Babel queries the database for an account matching that email address and displays the user's name for confirmation.
+  </Step>
+  <Step title="Add to the project">
+    If the correct user is shown, click **Add to project**. The user now appears in the team member list with a **Collaborator** badge and immediately gains access to the project.
+  </Step>
+</Steps>
+
+<Tip>
+  After adding a collaborator, you can assign tasks to them from any task form. Their name will appear in the **Assigned to** dropdown across all tasks in this project.
+</Tip>
+
+## Viewing the team
+
+The **Colaboradores** page shows a list of all current members. Each entry displays:
+
+- Full name
+- Email address
+- A context menu with the option to remove the member
+
+## Removing a team member
+
+To remove a collaborator from the project:
+
+1. Open the **Team** tab.
+2. Find the member you want to remove.
+3. Click the **Remove** button (trash icon) next to their name.
+4. Confirm the action in the dialog.
+
+The user immediately loses access to the project. Any tasks assigned to them remain assigned — you will need to manually reassign those tasks if the work is ongoing.
+
+<Warning>
+  Removing a member does not delete or unassign their tasks. After removing someone, check the dashboard's **Unassigned tasks** alert to identify any tasks that may need to be redistributed.
+</Warning>
+
+## Team member data
+
+Babel only stores the user's name and email in the team association. No additional profile data is captured at the project level.
+
+```typescript
+type TeamMember = {
+  _id: string
+  name: string
+  email: string
+}
+```

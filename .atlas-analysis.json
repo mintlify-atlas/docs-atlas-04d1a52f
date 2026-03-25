@@ -1,0 +1,114 @@
+{
+  "projectType": "saas",
+  "projectName": "Babel — Data Science Project Manager",
+  "projectDescription": "A full-stack SaaS application for managing data science projects using the CRISP-DM methodology, with task tracking, team collaboration, traceability (datasets, experiments, decisions), and real-time dashboards.",
+  "theme": "palm",
+  "primaryColor": "#f1d262",
+  "lightColor": "#7c6c34",
+  "darkColor": "#19160b",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/projects",
+              "features/tasks-and-pipeline",
+              "features/traceability",
+              "features/dashboard-and-reports",
+              "features/team-collaboration"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "guide/managing-your-profile",
+              "guide/crisp-dm-workflow",
+              "guide/task-statuses-and-priorities",
+              "guide/exporting-reports"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/auth-endpoints"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "api/projects",
+              "api/tasks",
+              "api/team",
+              "api/traceability",
+              "api/reports"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "CRISP-DM pipeline task management with 6 structured phases",
+    "Kanban board with drag-and-drop task status transitions",
+    "Data traceability tracking: datasets, experiments, and decisions per phase",
+    "Real-time project dashboard with phase progress, status distribution, and experiment rankings",
+    "Team collaboration with role-based access (Manager vs. Collaborator)",
+    "JWT-based authentication with email confirmation and password recovery",
+    "PDF report generation for project status",
+    "Task assignment, prioritization, deadlines, and estimated hours"
+  ],
+  "publicApiSurface": [
+    "POST /auth/create-account",
+    "POST /auth/login",
+    "POST /auth/confirm-account",
+    "POST /auth/forgot-password",
+    "POST /auth/validate-token",
+    "POST /auth/update-password/:token",
+    "GET /auth/user",
+    "GET /projects",
+    "POST /projects",
+    "GET /projects/:id",
+    "PUT /projects/:id",
+    "DELETE /projects/:id",
+    "GET /projects/:id/tasks",
+    "POST /projects/:id/tasks",
+    "GET /projects/:id/tasks/:taskId",
+    "PUT /projects/:id/tasks/:taskId",
+    "DELETE /projects/:id/tasks/:taskId",
+    "POST /projects/:id/tasks/:taskId/status",
+    "PATCH /projects/:id/tasks/:taskId/phase",
+    "PATCH /projects/:id/tasks/:taskId/completed",
+    "PATCH /projects/:id/tasks/:taskId/reassign",
+    "GET /projects/:id/team",
+    "POST /projects/:id/team",
+    "DELETE /projects/:id/team/:userId",
+    "POST /projects/:id/team/find",
+    "GET /projects/:id/datasets",
+    "POST /projects/:id/datasets",
+    "DELETE /projects/:id/datasets/:id",
+    "GET /projects/:id/experiments",
+    "POST /projects/:id/experiments",
+    "DELETE /projects/:id/experiments/:id",
+    "GET /projects/:id/decisions",
+    "POST /projects/:id/decisions",
+    "DELETE /projects/:id/decisions/:id",
+    "GET /projects/:id/report"
+  ]
+}

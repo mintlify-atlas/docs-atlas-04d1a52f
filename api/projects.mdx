@@ -1,0 +1,340 @@
+---
+title: 'Projects API'
+description: 'Create, retrieve, update, and delete data science projects.'
+---
+
+All endpoints require a valid Bearer token in the `Authorization` header. Errors are returned as `{ "error": "string message" }`.
+
+---
+
+## List projects
+
+`GET /projects`
+
+Returns all projects accessible to the authenticated user.
+
+**Auth required:** Yes
+
+### Response
+
+<ResponseField name="projects" type="Project[]">
+  Array of project objects.
+  <Expandable title="Project properties">
+    <ResponseField name="_id" type="string" required>
+      Unique project identifier.
+    </ResponseField>
+    <ResponseField name="projectName" type="string" required>
+      Name of the project.
+    </ResponseField>
+    <ResponseField name="clientName" type="string" required>
+      Name of the client.
+    </ResponseField>
+    <ResponseField name="description" type="string" required>
+      Short project description.
+    </ResponseField>
+    <ResponseField name="manager" type="string" required>
+      User ID of the project manager.
+    </ResponseField>
+    <ResponseField name="tasks" type="TaskProject[]" required>
+      Array of task summary objects associated with the project.
+    </ResponseField>
+    <ResponseField name="team" type="string[]" required>
+      Array of user IDs on the project team.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://api.example.com/projects \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+[
+  {
+    "_id": "64a1f2c3b4e5d6f7a8b9c0d1",
+    "projectName": "Customer Churn Model",
+    "clientName": "Acme Corp",
+    "description": "Predict customer churn using historical transaction data.",
+    "manager": "64a1f2c3b4e5d6f7a8b9c0d0",
+    "tasks": [],
+    "team": ["64a1f2c3b4e5d6f7a8b9c0d0"]
+  }
+]
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `500`  | Internal server error. |
+
+---
+
+## Create a project
+
+`POST /projects`
+
+Creates a new project. The authenticated user is automatically assigned as the project manager.
+
+**Auth required:** Yes
+
+### Request body
+
+<ParamField body="projectName" type="string" required>
+  Name of the project.
+</ParamField>
+
+<ParamField body="clientName" type="string" required>
+  Name of the client.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Short description of the project scope or goals.
+</ParamField>
+
+### Response
+
+Returns the newly created `Project` object.
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://api.example.com/projects \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "projectName": "Customer Churn Model",
+    "clientName": "Acme Corp",
+    "description": "Predict customer churn using historical transaction data."
+  }'
+```
+
+### Example response
+
+```json
+{
+  "_id": "64a1f2c3b4e5d6f7a8b9c0d1",
+  "projectName": "Customer Churn Model",
+  "clientName": "Acme Corp",
+  "description": "Predict customer churn using historical transaction data.",
+  "manager": "64a1f2c3b4e5d6f7a8b9c0d0",
+  "tasks": [],
+  "team": []
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | Missing or invalid fields. |
+| `401`  | Missing or invalid token. |
+
+---
+
+## Get a project
+
+`GET /projects/:id`
+
+Returns the full project, including its tasks and team members. Use this endpoint when you need to display or work with project details.
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The project ID.
+</ParamField>
+
+### Response
+
+<ResponseField name="_id" type="string" required>
+  Unique project identifier.
+</ResponseField>
+
+<ResponseField name="projectName" type="string" required>
+  Name of the project.
+</ResponseField>
+
+<ResponseField name="clientName" type="string" required>
+  Name of the client.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Project description.
+</ResponseField>
+
+<ResponseField name="manager" type="string" required>
+  User ID of the project manager.
+</ResponseField>
+
+<ResponseField name="tasks" type="TaskProject[]" required>
+  Array of task summary objects linked to this project.
+</ResponseField>
+
+<ResponseField name="team" type="string[]" required>
+  Array of user IDs on the project team.
+</ResponseField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1 \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+{
+  "_id": "64a1f2c3b4e5d6f7a8b9c0d1",
+  "projectName": "Customer Churn Model",
+  "clientName": "Acme Corp",
+  "description": "Predict customer churn using historical transaction data.",
+  "manager": "64a1f2c3b4e5d6f7a8b9c0d0",
+  "tasks": [
+    {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0e1",
+      "name": "Collect raw data",
+      "status": "completed"
+    }
+  ],
+  "team": ["64a1f2c3b4e5d6f7a8b9c0d0", "64a1f2c3b4e5d6f7a8b9c0d2"]
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You do not have access to this project. |
+| `404`  | Project not found. |
+
+---
+
+## Update a project
+
+`PUT /projects/:id`
+
+Updates the name, client, or description of a project. Only the project manager can update project details.
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The project ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="projectName" type="string" required>
+  Updated project name.
+</ParamField>
+
+<ParamField body="clientName" type="string" required>
+  Updated client name.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Updated project description.
+</ParamField>
+
+### Response
+
+Returns the updated `Project` object.
+
+### Example request
+
+```bash
+curl --request PUT \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1 \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "projectName": "Customer Churn Model v2",
+    "clientName": "Acme Corp",
+    "description": "Updated scope to include real-time scoring."
+  }'
+```
+
+### Example response
+
+```json
+{
+  "_id": "64a1f2c3b4e5d6f7a8b9c0d1",
+  "projectName": "Customer Churn Model v2",
+  "clientName": "Acme Corp",
+  "description": "Updated scope to include real-time scoring.",
+  "manager": "64a1f2c3b4e5d6f7a8b9c0d0",
+  "tasks": [],
+  "team": []
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | Missing or invalid fields. |
+| `401`  | Missing or invalid token. |
+| `403`  | Only the project manager can update this project. |
+| `404`  | Project not found. |
+
+---
+
+## Delete a project
+
+`DELETE /projects/:id`
+
+Permanently deletes a project and all associated data. Only the project manager can delete a project.
+
+<Warning>
+  This action is irreversible. Deleting a project also removes all tasks, datasets, experiments, and decisions linked to it.
+</Warning>
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The project ID.
+</ParamField>
+
+### Response
+
+Returns a confirmation message on success.
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1 \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+{
+  "message": "Project deleted successfully."
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | Only the project manager can delete this project. |
+| `404`  | Project not found. |

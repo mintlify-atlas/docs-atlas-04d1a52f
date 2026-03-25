@@ -1,0 +1,307 @@
+---
+title: 'Team API'
+description: 'Add, remove, and search for team members within a project.'
+---
+
+All team endpoints are scoped to a project. Only the project manager can add or remove team members.
+
+<Note>
+  **Two-step workflow to add a member:**
+
+  You cannot add a user directly by email. The intended flow is:
+
+  1. Use `POST /projects/:projectId/team/find` to search for a user by their email address. The response returns the user's `_id`.
+  2. Use `POST /projects/:projectId/team` with that `_id` to add them to the project.
+
+  This ensures you confirm the correct user before granting project access.
+</Note>
+
+---
+
+## List team members
+
+`GET /projects/:projectId/team`
+
+Returns all current members of the project team.
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+### Response
+
+Returns an array of `TeamMember` objects.
+
+<ResponseField name="_id" type="string" required>
+  User ID.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Full name of the team member.
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  Email address of the team member.
+</ResponseField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/team \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+[
+  {
+    "_id": "64a1f2c3b4e5d6f7a8b9c0d2",
+    "name": "Ana Torres",
+    "email": "ana@example.com"
+  },
+  {
+    "_id": "64a1f2c3b4e5d6f7a8b9c0d3",
+    "name": "Luis Mendez",
+    "email": "luis@example.com"
+  }
+]
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |
+
+---
+
+## Add a team member
+
+`POST /projects/:projectId/team`
+
+Adds an existing Babel user to the project team by their user ID. Use `POST /team/find` first to look up the user's ID from their email.
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="id" type="string" required>
+  The user ID to add to the team.
+</ParamField>
+
+### Response
+
+Returns a confirmation message and the updated team array.
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/team \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"id": "64a1f2c3b4e5d6f7a8b9c0d2"}'
+```
+
+### Example response
+
+```json
+{
+  "message": "Team member added successfully."
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | User not found or already a member. |
+| `401`  | Missing or invalid token. |
+| `403`  | Only the project manager can add team members. |
+| `404`  | Project not found. |
+
+---
+
+## Remove a team member
+
+`DELETE /projects/:projectId/team/:userId`
+
+Removes a user from the project team. The project manager cannot be removed.
+
+<Warning>
+  Removing a team member does not unassign their existing tasks. Reassign any open tasks before removing the member.
+</Warning>
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+<ParamField path="userId" type="string" required>
+  The user ID to remove from the team.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/team/64a1f2c3b4e5d6f7a8b9c0d2 \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+{
+  "message": "Team member removed successfully."
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | Only the project manager can remove team members. |
+| `404`  | Project or team member not found. |
+
+---
+
+## Find a user by email
+
+`POST /projects/:projectId/team/find`
+
+Searches for a registered Babel user by their exact email address. Returns the user's ID and confirmation status so you can decide whether to add them.
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  Exact email address to search for.
+</ParamField>
+
+### Response
+
+<ResponseField name="_id" type="string" required>
+  User ID. Pass this to `POST /team` to add them to the project.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Full name of the user.
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  Email address of the user.
+</ResponseField>
+
+<ResponseField name="confirmed" type="boolean" required>
+  Whether the user has confirmed their email address. Unconfirmed users cannot access projects.
+</ResponseField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/team/find \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"email": "ana@example.com"}'
+```
+
+### Example response
+
+```json
+{
+  "_id": "64a1f2c3b4e5d6f7a8b9c0d2",
+  "name": "Ana Torres",
+  "email": "ana@example.com",
+  "confirmed": true
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `400`  | No user found with that email address. |
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |
+
+---
+
+## Search team members
+
+`GET /projects/:projectId/team/search`
+
+Searches the existing project team by name or email. Useful for autocomplete fields when assigning or mentioning team members.
+
+**Auth required:** Yes
+
+### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="q" type="string" required>
+  Search query matched against team member names and email addresses.
+</ParamField>
+
+### Response
+
+Returns an array of matching `TeamMember` objects.
+
+### Example request
+
+```bash
+curl --request GET \
+  --url 'https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/team/search?q=ana' \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+[
+  {
+    "_id": "64a1f2c3b4e5d6f7a8b9c0d2",
+    "name": "Ana Torres",
+    "email": "ana@example.com"
+  }
+]
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |

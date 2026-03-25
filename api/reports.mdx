@@ -1,0 +1,255 @@
+---
+title: 'Reports API'
+description: 'Generate a full project report including tasks, datasets, experiments, decisions, and stalled work.'
+---
+
+The Reports API provides a single endpoint that aggregates all project data into one response. Use it to build dashboards, export summaries, or identify blocked work.
+
+**Auth required:** Yes
+
+---
+
+## Get project report
+
+`GET /projects/:projectId/report`
+
+Returns a complete snapshot of the project: all tasks, traceability records, and a pre-computed list of stalled tasks.
+
+### Path parameters
+
+<ParamField path="projectId" type="string" required>
+  The project ID.
+</ParamField>
+
+### Response
+
+<ResponseField name="tasks" type="Task[]" required>
+  All tasks in the project, in any status.
+  <Expandable title="Task properties">
+    <ResponseField name="_id" type="string" required>
+      Task ID.
+    </ResponseField>
+    <ResponseField name="name" type="string" required>
+      Task name.
+    </ResponseField>
+    <ResponseField name="description" type="string" required>
+      Task description.
+    </ResponseField>
+    <ResponseField name="project" type="string" required>
+      Parent project ID.
+    </ResponseField>
+    <ResponseField name="phase" type="string" required>
+      CRISP-DM phase.
+    </ResponseField>
+    <ResponseField name="status" type="string" required>
+      Current status: `pending`, `onHold`, `inProgress`, `underReview`, or `completed`.
+    </ResponseField>
+    <ResponseField name="completed" type="boolean" required>
+      Whether the task is marked as complete.
+    </ResponseField>
+    <ResponseField name="assignedTo" type="object | string | null">
+      Assigned user, or `null` if unassigned.
+    </ResponseField>
+    <ResponseField name="priority" type="string | null">
+      `high`, `medium`, `low`, or `null`.
+    </ResponseField>
+    <ResponseField name="deadline" type="string | null">
+      ISO 8601 deadline, or `null`.
+    </ResponseField>
+    <ResponseField name="estimatedHours" type="number | null">
+      Estimated hours to complete.
+    </ResponseField>
+    <ResponseField name="startedAt" type="string | null">
+      ISO 8601 start timestamp.
+    </ResponseField>
+    <ResponseField name="finishedAt" type="string | null">
+      ISO 8601 finish timestamp.
+    </ResponseField>
+    <ResponseField name="notes" type="Note[]">
+      Notes attached to the task.
+    </ResponseField>
+    <ResponseField name="createdAt" type="string" required>
+      ISO 8601 creation timestamp.
+    </ResponseField>
+    <ResponseField name="updatedAt" type="string" required>
+      ISO 8601 last-updated timestamp.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="datasets" type="Dataset[]" required>
+  All datasets logged for the project.
+  <Expandable title="Dataset properties">
+    <ResponseField name="_id" type="string" required>Dataset ID.</ResponseField>
+    <ResponseField name="name" type="string" required>Dataset name.</ResponseField>
+    <ResponseField name="source" type="string" required>Data source.</ResponseField>
+    <ResponseField name="description" type="string" required>Dataset description.</ResponseField>
+    <ResponseField name="records" type="number" required>Number of records.</ResponseField>
+    <ResponseField name="acquisitionDate" type="string" required>ISO 8601 acquisition date.</ResponseField>
+    <ResponseField name="phase" type="string" required>CRISP-DM phase.</ResponseField>
+    <ResponseField name="createdBy" type="object" required>User who created the entry.</ResponseField>
+    <ResponseField name="createdAt" type="string" required>ISO 8601 creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="experiments" type="Experiment[]" required>
+  All experiments logged for the project.
+  <Expandable title="Experiment properties">
+    <ResponseField name="_id" type="string" required>Experiment ID.</ResponseField>
+    <ResponseField name="name" type="string" required>Experiment name.</ResponseField>
+    <ResponseField name="algorithmModel" type="string" required>Algorithm or model used.</ResponseField>
+    <ResponseField name="parameters" type="string" required>Hyperparameters or configuration.</ResponseField>
+    <ResponseField name="metric" type="string" required>Evaluation metric name.</ResponseField>
+    <ResponseField name="result" type="string" required>Metric result.</ResponseField>
+    <ResponseField name="conclusion" type="string" required>Conclusion drawn.</ResponseField>
+    <ResponseField name="phase" type="string" required>CRISP-DM phase.</ResponseField>
+    <ResponseField name="createdBy" type="object" required>User who logged the experiment.</ResponseField>
+    <ResponseField name="createdAt" type="string" required>ISO 8601 creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="decisions" type="Decision[]" required>
+  All decisions logged for the project.
+  <Expandable title="Decision properties">
+    <ResponseField name="_id" type="string" required>Decision ID.</ResponseField>
+    <ResponseField name="description" type="string" required>What was decided.</ResponseField>
+    <ResponseField name="justification" type="string" required>Reason for the decision.</ResponseField>
+    <ResponseField name="alternatives" type="string">Alternatives considered.</ResponseField>
+    <ResponseField name="phase" type="string" required>CRISP-DM phase.</ResponseField>
+    <ResponseField name="createdBy" type="object" required>User who logged the decision.</ResponseField>
+    <ResponseField name="createdAt" type="string" required>ISO 8601 creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="stalledTasks" type="Task[]" required>
+  Tasks that have been in the `inProgress` or `onHold` status for an extended period without any updates. These are surfaced separately to help project managers identify blocked or forgotten work. The objects in this array share the same shape as the items in the `tasks` array.
+</ResponseField>
+
+<Note>
+  **About `stalledTasks`:** This field contains a filtered subset of the `tasks` array. A task is considered stalled when it has been in `inProgress` or `onHold` status for a significant time without an `updatedAt` change. Use this field to drive attention in dashboards and status reports.
+</Note>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://api.example.com/projects/64a1f2c3b4e5d6f7a8b9c0d1/report \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Example response
+
+```json
+{
+  "tasks": [
+    {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0e1",
+      "name": "Collect raw transaction data",
+      "description": "Pull 24 months of transaction history from the data warehouse.",
+      "project": "64a1f2c3b4e5d6f7a8b9c0d1",
+      "phase": "data_understanding",
+      "status": "completed",
+      "completed": true,
+      "assignedTo": {
+        "_id": "64a1f2c3b4e5d6f7a8b9c0d2",
+        "name": "Ana Torres",
+        "email": "ana@example.com"
+      },
+      "priority": "high",
+      "deadline": "2026-04-15T00:00:00.000Z",
+      "estimatedHours": 8,
+      "startedAt": "2026-03-26T08:00:00.000Z",
+      "finishedAt": "2026-03-26T16:00:00.000Z",
+      "notes": [],
+      "createdAt": "2026-03-25T10:00:00.000Z",
+      "updatedAt": "2026-03-26T16:00:00.000Z"
+    },
+    {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0e2",
+      "name": "Feature engineering",
+      "description": "Create derived features from transaction data.",
+      "project": "64a1f2c3b4e5d6f7a8b9c0d1",
+      "phase": "data_preparation",
+      "status": "inProgress",
+      "completed": false,
+      "assignedTo": null,
+      "priority": "medium",
+      "deadline": null,
+      "estimatedHours": 16,
+      "startedAt": "2026-02-10T09:00:00.000Z",
+      "finishedAt": null,
+      "notes": [],
+      "createdAt": "2026-02-09T10:00:00.000Z",
+      "updatedAt": "2026-02-10T09:00:00.000Z"
+    }
+  ],
+  "datasets": [
+    {
+      "_id": "64b2a3c4d5e6f7a8b9c0d1e2",
+      "name": "Customer Transactions Q1-Q8",
+      "source": "data-warehouse.prod/transactions",
+      "description": "Raw transaction records for the past 24 months.",
+      "records": 4200000,
+      "acquisitionDate": "2026-03-01T00:00:00.000Z",
+      "phase": "data_understanding",
+      "createdBy": {
+        "_id": "64a1f2c3b4e5d6f7a8b9c0d0",
+        "name": "Maria Garcia",
+        "email": "maria@example.com"
+      },
+      "createdAt": "2026-03-25T11:00:00.000Z"
+    }
+  ],
+  "experiments": [
+    {
+      "_id": "64c3b4d5e6f7a8b9c0d1e2f3",
+      "name": "Baseline Random Forest",
+      "algorithmModel": "Random Forest",
+      "parameters": "{\"n_estimators\": 100, \"max_depth\": 10}",
+      "metric": "AUC-ROC",
+      "result": "0.82",
+      "conclusion": "Good baseline. Overfitting detected at depth > 10.",
+      "phase": "modeling",
+      "createdBy": {
+        "_id": "64a1f2c3b4e5d6f7a8b9c0d2",
+        "name": "Ana Torres",
+        "email": "ana@example.com"
+      },
+      "createdAt": "2026-03-25T14:00:00.000Z"
+    }
+  ],
+  "decisions": [
+    {
+      "_id": "64d4c5d6e7f8a9b0c1d2e3f4",
+      "description": "Use AUC-ROC as the primary evaluation metric.",
+      "justification": "Class imbalance makes accuracy unreliable for this dataset.",
+      "alternatives": "Precision-recall curve, F1 score.",
+      "phase": "modeling",
+      "createdBy": {
+        "_id": "64a1f2c3b4e5d6f7a8b9c0d0",
+        "name": "Maria Garcia",
+        "email": "maria@example.com"
+      },
+      "createdAt": "2026-03-25T15:30:00.000Z"
+    }
+  ],
+  "stalledTasks": [
+    {
+      "_id": "64a1f2c3b4e5d6f7a8b9c0e2",
+      "name": "Feature engineering",
+      "status": "inProgress",
+      "phase": "data_preparation",
+      "assignedTo": null,
+      "updatedAt": "2026-02-10T09:00:00.000Z"
+    }
+  ]
+}
+```
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid token. |
+| `403`  | You are not a member of this project. |
+| `404`  | Project not found. |

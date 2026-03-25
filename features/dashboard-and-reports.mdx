@@ -1,0 +1,101 @@
+---
+title: 'Dashboard and reports'
+description: 'Monitor project health in real time with live widgets, alert badges, and one-click PDF export.'
+keywords: ['dashboard', 'reports', 'PDF', 'charts', 'alerts', 'metrics', 'recharts']
+---
+
+The project dashboard gives you a live overview of everything happening in a project — task progress, team workload, traceability coverage, upcoming deadlines, and active alerts. It refreshes automatically every 30 seconds so you always see the current state without reloading the page.
+
+Open the dashboard by navigating into a project and selecting the **Dashboard** tab.
+
+## Alert system
+
+Four alert badges appear at the top of the dashboard. Each badge turns active (with a count) when the condition is met:
+
+| Alert | Condition | Why it matters |
+|---|---|---|
+| **Unassigned tasks** | Tasks with no `assignedTo` value | Work with no owner is at risk of being dropped |
+| **Stalled tasks** | Tasks that have not changed status in a configured period | Indicates a blocked dependency or forgotten work item |
+| **Overdue tasks** | Tasks whose `deadline` is in the past and are not completed | Direct risk to delivery timelines |
+| **High-priority tasks** | Open tasks with `priority = high` | Surface the most critical work at a glance |
+
+Click an alert badge to see the list of tasks matching that condition.
+
+## Dashboard widgets
+
+<CardGroup cols={2}>
+  <Card title="Overall progress" icon="circle-check">
+    A large percentage figure showing how many of the project's total tasks are in **Completado** status. Updates immediately when a task is moved to completed.
+  </Card>
+  <Card title="Task summary" icon="list-check">
+    Two counters: total tasks in the project and total completed tasks. Gives you an absolute count to complement the percentage.
+  </Card>
+  <Card title="Traceability count" icon="database">
+    The total number of traceability records (datasets + experiments + decisions) logged across all phases. A low count relative to project size may indicate incomplete documentation.
+  </Card>
+  <Card title="At-risk count" icon="triangle-exclamation">
+    The number of tasks currently flagged by any alert condition (overdue, stalled, unassigned, or high-priority). Helps you prioritize your next action.
+  </Card>
+  <Card title="CRISP-DM pipeline semaphore" icon="traffic-cone">
+    One progress bar per phase, showing completion percentage. Color coding: **green** (all tasks done), **amber** (in progress), **red** (no progress or blocked). Read left-to-right to spot where the project is stuck.
+  </Card>
+  <Card title="Status distribution" icon="chart-pie">
+    A pie chart (recharts) showing the proportion of all tasks in each of the five statuses. Useful for spotting bottlenecks — for example, a large **En Revisión** slice means reviews are queuing up.
+  </Card>
+  <Card title="Collaborator workload" icon="users">
+    A bar chart with one bar per team member, split into **completed** (solid) and **in progress** (lighter) segments. Identifies overloaded individuals and team members with capacity.
+  </Card>
+  <Card title="Traceability by phase" icon="layers">
+    For each CRISP-DM phase, three stacked counts: datasets, experiments, and decisions. Phases with zero traceability records are highlighted so you know where documentation is missing.
+  </Card>
+  <Card title="Upcoming deadlines" icon="calendar-clock">
+    A list of tasks whose deadline falls within the next 7 days. Sorted by date ascending. Each item shows the task name, phase, assignee, and exact deadline.
+  </Card>
+  <Card title="Top experiments" icon="flask">
+    The three experiments with the highest numeric result value, pulled from the traceability log. Useful for a quick summary of modeling performance at a glance.
+  </Card>
+</CardGroup>
+
+## Interpreting the pipeline semaphore
+
+The pipeline semaphore is the fastest health check for a CRISP-DM project:
+
+- **All phases green** — the project is on track or complete.
+- **Early phases amber, later phases red** — the project is progressing normally; downstream phases haven't started yet.
+- **Middle phases red while later phases have activity** — work is happening out of order, which may indicate scope or planning issues.
+- **Any phase at 0% with a deadline approaching** — action required immediately.
+
+## Generating a PDF report
+
+The **Reporte** button is located in the project navigation bar, alongside the **Dashboard** toggle and team management buttons.
+
+<Steps>
+  <Step title="Click Reporte">
+    Click the **Reporte** button. Babel begins compiling the report data from the server, which includes tasks, datasets, experiments, decisions, and stalled tasks.
+  </Step>
+  <Step title="Wait for generation">
+    The PDF is generated client-side using `jspdf` and `html2canvas`. Generation typically takes a few seconds depending on the size of the project. Do not navigate away during this process.
+  </Step>
+  <Step title="Download">
+    The browser automatically downloads the generated PDF file. The filename includes the project name. Open it with any PDF viewer.
+  </Step>
+</Steps>
+
+### What the report contains
+
+The exported PDF includes:
+
+- **Project summary** — name, client, description, and manager
+- **Task list** — all tasks with status, phase, assignee, priority, and deadline
+- **Stalled tasks** — tasks identified as stalled, highlighted for attention
+- **Datasets** — all dataset records, grouped by phase
+- **Experiments** — all experiment records with parameters and results, grouped by phase
+- **Decisions** — all decision records with justifications, grouped by phase
+
+<Note>
+  The report reflects the state of the project at the moment you click **Reporte**. It is a static snapshot — changes made after export are not reflected in the downloaded file.
+</Note>
+
+<Tip>
+  Generate a report at the end of each CRISP-DM phase as a phase-completion artifact. This gives stakeholders a clear record of what was done and what was decided before moving to the next phase.
+</Tip>

@@ -1,0 +1,436 @@
+---
+title: "Authentication endpoints"
+description: "All endpoints for account creation, login, email confirmation, and password management."
+---
+
+The auth endpoints cover the full account lifecycle: registration, email confirmation, login, password reset, and sensitive-action verification. Most of these endpoints are public — they do not require a Bearer token.
+
+---
+
+## Create account
+
+`POST /auth/create-account`
+
+<Note>No authentication required.</Note>
+
+Registers a new user account. After registration, the user receives a confirmation email with a 6-digit token. The account is not active until confirmed.
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  Full display name of the user.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Email address. Must be unique across all accounts.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Account password.
+</ParamField>
+
+<ParamField body="password_confirmation" type="string" required>
+  Must match the `password` field exactly.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/create-account \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ada Lovelace",
+    "email": "ada@example.com",
+    "password": "s3cur3pass",
+    "password_confirmation": "s3cur3pass"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Account created. Check your email to confirm your account."
+}
+```
+
+---
+
+## Login
+
+`POST /auth/login`
+
+<Note>No authentication required.</Note>
+
+Authenticates a user with email and password. Returns a JWT token string on success. Store this token as `AUTH_TOKEN` in `localStorage` and include it in the `Authorization` header for all subsequent authenticated requests.
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  The registered email address.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The account password.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "ada@example.com",
+    "password": "s3cur3pass"
+  }'
+```
+
+### Example response
+
+The response body is a plain JWT string:
+
+```json
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NDdmMWEyYjNjNGQ1ZTZmNzg5MDEyMzQiLCJpYXQiOjE3MTE5ODQwMDB9.abc123"
+```
+
+---
+
+## Confirm account
+
+`POST /auth/confirm-account`
+
+<Note>No authentication required.</Note>
+
+Activates a newly registered account using the 6-digit confirmation token sent to the user's email address.
+
+### Request body
+
+<ParamField body="token" type="string" required>
+  The 6-digit confirmation token from the verification email.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/confirm-account \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "482910"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Account confirmed successfully."
+}
+```
+
+---
+
+## Request new confirmation code
+
+`POST /auth/request-code`
+
+<Note>No authentication required.</Note>
+
+Issues a new 6-digit confirmation token and sends it to the specified email address. Use this if the original confirmation email expired or was not received.
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with the unconfirmed account.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/request-code \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "ada@example.com"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "A new confirmation code has been sent to your email."
+}
+```
+
+---
+
+## Forgot password
+
+`POST /auth/forgot-password`
+
+<Note>No authentication required.</Note>
+
+Sends a password reset email containing a token to the specified address. Use `POST /auth/validate-token` to check the token before prompting the user to enter a new password.
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with the account.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/forgot-password \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "ada@example.com"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Password reset instructions have been sent to your email."
+}
+```
+
+---
+
+## Validate password reset token
+
+`POST /auth/validate-token`
+
+<Note>No authentication required.</Note>
+
+Validates a password reset token before allowing the user to set a new password. Call this endpoint when the user lands on the reset-password page to confirm the token is still valid before rendering the form.
+
+### Request body
+
+<ParamField body="token" type="string" required>
+  The password reset token from the reset email.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/validate-token \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "482910"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Token is valid."
+}
+```
+
+---
+
+## Update password
+
+`POST /auth/update-password/:token`
+
+<Note>No authentication required. The reset token is passed as a URL path parameter.</Note>
+
+Sets a new password for the account associated with the provided reset token. Call this after successfully validating the token with `POST /auth/validate-token`.
+
+### Path parameters
+
+<ParamField path="token" type="string" required>
+  The password reset token from the reset email. This is the same token validated by `POST /auth/validate-token`.
+</ParamField>
+
+### Request body
+
+<ParamField body="password" type="string" required>
+  The new password to set.
+</ParamField>
+
+<ParamField body="password_confirmation" type="string" required>
+  Must match the `password` field exactly.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/update-password/482910 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "password": "newS3cur3pass",
+    "password_confirmation": "newS3cur3pass"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Password updated successfully."
+}
+```
+
+---
+
+## Get current user
+
+`GET /auth/user`
+
+<Note>Authentication required. Include your Bearer token in the `Authorization` header.</Note>
+
+Returns the profile of the currently authenticated user. Use this endpoint to fetch user details after login, or to verify that a stored token is still valid.
+
+### Example request
+
+```bash
+curl -X GET https://api.yourdomain.com/auth/user \
+  -H "Authorization: Bearer <your-token>"
+```
+
+### Example response
+
+```json
+{
+  "_id": "647f1a2b3c4d5e6f78901234",
+  "name": "Ada Lovelace",
+  "email": "ada@example.com"
+}
+```
+
+### Response fields
+
+<ResponseField name="_id" type="string" required>
+  Unique identifier for the user.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Full display name of the user.
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  Email address associated with the account.
+</ResponseField>
+
+---
+
+## Check password
+
+`POST /auth/check-password`
+
+<Note>Authentication required. Include your Bearer token in the `Authorization` header.</Note>
+
+Verifies that the provided password matches the currently authenticated user's account password. Use this before allowing sensitive actions — such as deleting a project or changing account settings — to confirm the user's identity without requiring a full re-login.
+
+### Request body
+
+<ParamField body="password" type="string" required>
+  The current account password to verify.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/check-password \
+  -H "Authorization: Bearer <your-token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "password": "s3cur3pass"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Password is correct."
+}
+```
+
+---
+
+## Update profile
+
+`PUT /auth/profile`
+
+<Note>Authentication required. Include your Bearer token in the `Authorization` header.</Note>
+
+Updates the authenticated user's display name and email address.
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  Updated display name.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Updated email address. Must be unique across all accounts.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X PUT https://api.yourdomain.com/auth/profile \
+  -H "Authorization: Bearer <your-token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ada Byron",
+    "email": "ada.byron@example.com"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Profile updated successfully."
+}
+```
+
+---
+
+## Change password (authenticated)
+
+`POST /auth/update-password`
+
+<Note>Authentication required. Include your Bearer token in the `Authorization` header.</Note>
+
+Changes the password for the currently authenticated user. Requires the current password for verification. This is different from the unauthenticated password reset flow — use this endpoint when the user is already logged in and wants to update their password from the profile page.
+
+### Request body
+
+<ParamField body="current_password" type="string" required>
+  The user's current account password. Used to verify identity before the change is accepted.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The new password. Minimum 8 characters.
+</ParamField>
+
+<ParamField body="password_confirmation" type="string" required>
+  Must match the `password` field exactly.
+</ParamField>
+
+### Example request
+
+```bash
+curl -X POST https://api.yourdomain.com/auth/update-password \
+  -H "Authorization: Bearer <your-token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "current_password": "s3cur3pass",
+    "password": "newStr0ngPass!",
+    "password_confirmation": "newStr0ngPass!"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "message": "Password updated successfully."
+}
+```
